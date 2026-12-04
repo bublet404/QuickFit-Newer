@@ -1,5 +1,15 @@
 const mongoose = require("mongoose");
 
+const wearSchema = new mongoose.Schema(
+  {
+    wornAt: {
+      type: Date,
+      default: Date.now
+    }
+  },
+  { _id: false }
+);
+
 const outfitSchema = new mongoose.Schema({
   user: {
     type: mongoose.Schema.Types.ObjectId,
@@ -27,12 +37,7 @@ const outfitSchema = new mongoose.Schema({
     trim: true,
     default: ""
   },
-  wearHistory: [{
-    wornAt: {
-      type: Date,
-      default: Date.now
-    }
-  }]
+  wearHistory: [wearSchema]
 }, {
   timestamps: true
 });
