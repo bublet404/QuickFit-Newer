@@ -29,6 +29,10 @@ export default function ItemEditorScreen({ route, navigation }) {
   const [notes, setNotes] = useState(existing?.notes || "");
   const [imageUri, setImageUri] = useState(existing?.imageUri || "");
   const [busy, setBusy] = useState(false);
+  function finishEditing() {
+  route.params?.onSaved?.();
+  navigation.goBack();
+}
   async function chooseImage(camera) {
     try {
       const permission = camera ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -47,7 +51,7 @@ export default function ItemEditorScreen({ route, navigation }) {
     const body = { name: name.trim(), category, color, season, tags: tags.split(",").map(t => t.trim()).filter(Boolean), notes, imageUri };
     try {
       await request(existing ? `/items/${existing._id}` : "/items", token, { method: existing ? "PUT" : "POST", body: JSON.stringify(body) });
-      route.params?.onSaved?.(); navigation.goBack();
+      finishEditing();
     } catch (e) { Alert.alert("Couldn't save item", e.message); }
     finally { setBusy(false); }
   }
@@ -55,7 +59,7 @@ export default function ItemEditorScreen({ route, navigation }) {
     Alert.alert("Delete clothing item?", "This will also remove it from saved outfits.", [
       { text: "Cancel", style: "cancel" },
       { text: "Delete", style: "destructive", onPress: async () => {
-        try { await request(`/items/${existing._id}`, token, { method: "DELETE" }); route.params?.onSaved?.(); navigation.goBack(); }
+        try { await request(`/items/${existing._id}`, token, { method: "DELETE" }); finishEditing(); }
         catch (e) { Alert.alert("Couldn't delete", e.message); }
       }}
     ]);
